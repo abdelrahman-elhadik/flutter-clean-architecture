@@ -1,4 +1,4 @@
-# flutter_project
+# shop_app
 
 A new Flutter project.
 
