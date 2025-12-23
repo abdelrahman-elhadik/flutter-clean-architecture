@@ -24,7 +24,9 @@ class ProfileMenu extends StatelessWidget {
           padding: const EdgeInsets.all(20),
           shape:
               RoundedRectangleBorder(borderRadius: BorderRadius.circular(15)),
-          backgroundColor: const Color(0xFFF5F6F9),
+          backgroundColor: Theme.of(context).brightness == Brightness.light 
+              ? const Color(0xFFF5F6F9) 
+              : const Color(0xFF1E1E1E),
         ),
         onPressed: press,
         child: Row(
@@ -38,8 +40,18 @@ class ProfileMenu extends StatelessWidget {
               width: 22,
             ),
             const SizedBox(width: 20),
-            Expanded(child: Text(text)),
-            const Icon(Icons.arrow_forward_ios),
+            Expanded(
+              child: Text(
+                text,
+                style: TextStyle(
+                  color: Theme.of(context).textTheme.bodyLarge?.color,
+                ),
+              ),
+            ),
+            Icon(
+              Icons.arrow_forward_ios,
+              color: Theme.of(context).brightness == Brightness.light ? const Color(0xFFC1C1C1) : Colors.white54,
+            ),
           ],
         ),
       ),

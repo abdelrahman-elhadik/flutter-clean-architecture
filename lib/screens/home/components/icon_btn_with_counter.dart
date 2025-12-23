@@ -29,10 +29,20 @@ class IconBtnWithCounter extends StatelessWidget {
             height: getProportionateScreenWidth(46),
             width: getProportionateScreenWidth(46),
             decoration: BoxDecoration(
-              color: kSecondaryColor.withOpacity(0.1),
+              color: Theme.of(context).brightness == Brightness.light 
+                  ? kSecondaryColor.withOpacity(0.1)
+                  : Colors.white.withOpacity(0.1),
               shape: BoxShape.circle,
             ),
-            child: SvgPicture.asset(svgSrc),
+            child: SvgPicture.asset(
+              svgSrc,
+              colorFilter: ColorFilter.mode(
+                Theme.of(context).brightness == Brightness.light 
+                    ? kSecondaryColor 
+                    : Colors.white,
+                BlendMode.srcIn,
+              ),
+            ),
           ),
           if (numOfitem != 0)
             Positioned(
@@ -44,7 +54,10 @@ class IconBtnWithCounter extends StatelessWidget {
                 decoration: BoxDecoration(
                   color: Color(0xFFFF4848),
                   shape: BoxShape.circle,
-                  border: Border.all(width: 1.5, color: Colors.white),
+                  border: Border.all(
+                    width: 1.5, 
+                    color: Theme.of(context).scaffoldBackgroundColor
+                  ),
                 ),
                 child: Center(
                   child: Text(

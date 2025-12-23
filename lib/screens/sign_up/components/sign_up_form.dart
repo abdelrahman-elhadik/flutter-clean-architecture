@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
 import 'package:shop_app/components/custom_surfix_icon.dart';
 import 'package:shop_app/components/default_button.dart';
 import 'package:shop_app/components/form_error.dart';
+import 'package:shop_app/providers/auth_provider.dart';
 import 'package:shop_app/screens/complete_profile/complete_profile_screen.dart';
 
 import '../../../constants.dart';
@@ -56,7 +58,8 @@ class _SignUpFormState extends State<SignUpForm> {
             onPressed: () {
               if (_formKey.currentState!.validate()) {
                 _formKey.currentState!.save();
-                // if all are valid then go to success screen
+                Provider.of<AuthProvider>(context, listen: false)
+                    .setRegistrationBasicInfo(email!, password!);
                 Navigator.pushNamed(context, CompleteProfileScreen.routeName);
               }
             },
@@ -106,7 +109,7 @@ class _SignUpFormState extends State<SignUpForm> {
         if (value.isNotEmpty) {
           removeError(error: kPassNullError);
         }
-        if (value.length >= 8) {
+        if (value.length >= kMinPasswordLength) {
           removeError(error: kShortPassError);
         }
         password = value;
@@ -115,7 +118,7 @@ class _SignUpFormState extends State<SignUpForm> {
         if (value == null || value.isEmpty) {
           addError(error: kPassNullError);
           return "";
-        } else if (value.length < 8) {
+        } else if (value.length < kMinPasswordLength) {
           addError(error: kShortPassError);
           return "";
         }

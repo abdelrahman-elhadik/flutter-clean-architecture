@@ -8,6 +8,8 @@ class Product {
   final double rating, price;
   final bool isFavourite, isPopular;
 
+  final String? category;
+
   Product({
     required this.id,
     required this.images,
@@ -18,7 +20,29 @@ class Product {
     required this.title,
     required this.price,
     required this.description,
+    this.category,
   });
+
+  factory Product.fromJson(Map<String, dynamic> json) {
+    return Product(
+      id: json['id'],
+      images: List<String>.from(json['images']),
+      colors: List<String>.from(json['colors']).map((color) {
+        if (color.startsWith('#')) {
+          return Color(int.parse(color.substring(1, 7), radix: 16) + 0xFF000000);
+        }
+        // Default color if parsing fails or fallback
+        return Color(int.tryParse(color) ?? 0xFFFFFFFF);
+      }).toList(),
+      rating: (json['rating'] as num).toDouble(),
+      price: (json['price'] as num).toDouble(),
+      isFavourite: json['isFavourite'] == 1 || json['isFavourite'] == true,
+      isPopular: json['isPopular'] == 1 || json['isPopular'] == true,
+      title: json['title'],
+      description: json['description'],
+      category: json['category'],
+    );
+  }
 }
 
 // Our demo Products

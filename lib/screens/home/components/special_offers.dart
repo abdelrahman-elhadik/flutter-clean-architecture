@@ -3,6 +3,10 @@ import 'package:flutter/material.dart';
 import '../../../size_config.dart';
 import 'section_title.dart';
 
+import 'package:provider/provider.dart';
+import 'package:shop_app/providers/product_provider.dart';
+import 'package:shop_app/screens/products/products_screen.dart';
+
 class SpecialOffers extends StatelessWidget {
   const SpecialOffers({
     Key? key,
@@ -17,29 +21,37 @@ class SpecialOffers extends StatelessWidget {
               EdgeInsets.symmetric(horizontal: getProportionateScreenWidth(20)),
           child: SectionTitle(
             title: "Special for you",
-            press: () {},
+            press: () => Navigator.pushNamed(context, ProductsScreen.routeName),
           ),
         ),
         SizedBox(height: getProportionateScreenWidth(20)),
-        SingleChildScrollView(
-          scrollDirection: Axis.horizontal,
-          child: Row(
-            children: [
-              SpecialOfferCard(
-                image: "assets/images/Image Banner 2.png",
-                category: "Smartphone",
-                numOfBrands: 18,
-                press: () {},
+        Consumer<ProductProvider>(
+          builder: (context, productProvider, child) {
+            if (productProvider.isLoading) {
+              return SizedBox(
+                height: getProportionateScreenWidth(100),
+                child: const Center(child: CircularProgressIndicator()),
+              );
+            }
+            final banners = productProvider.banners;
+            return SingleChildScrollView(
+              scrollDirection: Axis.horizontal,
+              child: Row(
+                children: [
+                  ...List.generate(
+                    banners.length,
+                    (index) => SpecialOfferCard(
+                      image: banners[index].image,
+                      category: banners[index].title,
+                      numOfBrands: 0, // Simplified or use description
+                      press: () {},
+                    ),
+                  ),
+                  SizedBox(width: getProportionateScreenWidth(20)),
+                ],
               ),
-              SpecialOfferCard(
-                image: "assets/images/Image Banner 3.png",
-                category: "Fashion",
-                numOfBrands: 24,
-                press: () {},
-              ),
-              SizedBox(width: getProportionateScreenWidth(20)),
-            ],
-          ),
+            );
+          },
         ),
       ],
     );
@@ -72,10 +84,16 @@ class SpecialOfferCard extends StatelessWidget {
             borderRadius: BorderRadius.circular(20),
             child: Stack(
               children: [
-                Image.asset(
-                  image,
-                  fit: BoxFit.cover,
-                ),
+                image.startsWith("http")
+                    ? Image.network(
+                        image,
+                        fit: BoxFit.cover,
+                        width: double.infinity,
+                      )
+                    : Image.asset(
+                        image,
+                        fit: BoxFit.cover,
+                      ),
                 Container(
                   decoration: BoxDecoration(
                     gradient: LinearGradient(

@@ -4,6 +4,9 @@ import 'package:shop_app/components/default_button.dart';
 import 'package:shop_app/components/form_error.dart';
 import 'package:shop_app/components/no_account_text.dart';
 import 'package:shop_app/size_config.dart';
+import 'package:provider/provider.dart';
+import 'package:shop_app/providers/auth_provider.dart';
+import '../reset_password_screen.dart';
 
 import '../../../constants.dart';
 
@@ -23,11 +26,7 @@ class Body extends StatelessWidget {
               SizedBox(height: SizeConfig.screenHeight * 0.04),
               Text(
                 "Forgot Password",
-                style: TextStyle(
-                  fontSize: getProportionateScreenWidth(28),
-                  color: Colors.black,
-                  fontWeight: FontWeight.bold,
-                ),
+                style: headingStyle(context),
               ),
               const Text(
                 "Please enter your email and we will send \nyou a link to return to your account",
@@ -102,13 +101,32 @@ class _ForgotPassFormState extends State<ForgotPassForm> {
           SizedBox(height: getProportionateScreenHeight(30)),
           FormError(errors: errors),
           SizedBox(height: SizeConfig.screenHeight * 0.1),
-          DefaultButton(
-            text: "Continue",
-            onPressed: () {
-              if (_formKey.currentState!.validate()) {
-                // Do what you want to do
-              }
-            },
+          Consumer<AuthProvider>(
+            builder: (context, auth, _) => auth.isLoading
+                ? const CircularProgressIndicator()
+                : DefaultButton(
+                    text: "Continue",
+                    onPressed: () async {
+                      if (_formKey.currentState!.validate()) {
+                        _formKey.currentState!.save();
+                        final success = await auth.forgotPassword(email!);
+                        if (success && mounted) {
+                          Navigator.push(
+                            context,
+                            MaterialPageRoute(
+                              builder: (context) =>
+                                  ResetPasswordScreen(email: email!),
+                            ),
+                          );
+                        } else if (mounted) {
+                          ScaffoldMessenger.of(context).showSnackBar(
+                            SnackBar(
+                                content: Text(auth.error ?? "OTP failed")),
+                          );
+                        }
+                      }
+                    },
+                  ),
           ),
           SizedBox(height: SizeConfig.screenHeight * 0.1),
           const NoAccountText(),
