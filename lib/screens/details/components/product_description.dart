@@ -26,6 +26,8 @@ class ProductDescription extends StatelessWidget {
           child: Text(
             product.title,
             style: Theme.of(context).textTheme.titleLarge,
+            softWrap: true,
+            overflow: TextOverflow.visible,
           ),
         ),
         Align(
@@ -69,25 +71,60 @@ class ProductDescription extends StatelessWidget {
             horizontal: getProportionateScreenWidth(20),
             vertical: 10,
           ),
-          child: GestureDetector(
-            onTap: pressOnSeeMore ?? () {},
-            child: const Row(
-              children: [
-                Text(
-                  "See More Detail",
-                  style: TextStyle(
-                    fontWeight: FontWeight.w600,
-                    color: kPrimaryColor,
-                  ),
+          child: Column(
+            children: [
+              GestureDetector(
+                onTap: pressOnSeeMore ?? () {},
+                child: const Row(
+                  children: [
+                    Text(
+                      "See More Detail",
+                      style: TextStyle(
+                        fontWeight: FontWeight.w600,
+                        color: kPrimaryColor,
+                      ),
+                    ),
+                    SizedBox(width: 5),
+                    Icon(
+                      Icons.arrow_forward_ios,
+                      size: 12,
+                      color: kPrimaryColor,
+                    ),
+                  ],
                 ),
-                SizedBox(width: 5),
-                Icon(
-                  Icons.arrow_forward_ios,
-                  size: 12,
-                  color: kPrimaryColor,
+              ),
+              const SizedBox(height: 10),
+              GestureDetector(
+                onTap: () {
+                  Navigator.pushNamed(
+                    context,
+                    "/messages",
+                    arguments: {
+                      'id': 1, // Support ID
+                      'name': "Seller Support",
+                      'profilePicture': "https://i.pravatar.cc/150?u=seller@shop.com",
+                    },
+                  );
+                },
+                child: Row(
+                  children: [
+                    SvgPicture.asset(
+                      "assets/icons/Chat.svg",
+                      height: 18,
+                      colorFilter: const ColorFilter.mode(kPrimaryColor, BlendMode.srcIn),
+                    ),
+                    const SizedBox(width: 10),
+                    const Text(
+                      "Chat with Seller",
+                      style: TextStyle(
+                        fontWeight: FontWeight.w600,
+                        color: kPrimaryColor,
+                      ),
+                    ),
+                  ],
                 ),
-              ],
-            ),
+              ),
+            ],
           ),
         )
       ],

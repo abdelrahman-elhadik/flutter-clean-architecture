@@ -1,6 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:shop_app/components/default_button.dart';
+import 'package:provider/provider.dart';
+import 'package:shop_app/providers/cart_provider.dart';
+import 'package:shop_app/providers/notification_provider.dart';
+import 'package:shop_app/models/NotificationModel.dart';
 
 import '../../../constants.dart';
 import '../../../size_config.dart';
@@ -62,22 +66,49 @@ class CheckoutCard extends StatelessWidget {
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                const Text.rich(
-                  TextSpan(
-                    text: "Total:\n",
-                    children: [
+                Consumer<CartProvider>(
+                  builder: (context, cartProvider, child) {
+                    return Text.rich(
                       TextSpan(
-                        text: "\$337.15",
-                        style: TextStyle(fontSize: 16, color: Colors.black),
+                        text: "Total:\n",
+                        children: [
+                          TextSpan(
+                            text: "\$${cartProvider.totalAmount.toStringAsFixed(2)}",
+                            style: const TextStyle(fontSize: 16, color: Colors.black),
+                          ),
+                        ],
                       ),
-                    ],
-                  ),
+                    );
+                  },
                 ),
                 SizedBox(
                   width: getProportionateScreenWidth(190),
                   child: DefaultButton(
                     text: "Check Out",
-                    onPressed: () {},
+                    onPressed: () async {
+                      final cartProvider =
+                          Provider.of<CartProvider>(context, listen: false);
+                      if (cartProvider.cartItems.isEmpty) {
+                        ScaffoldMessenger.of(context).showSnackBar(
+                          const SnackBar(content: Text("Your cart is empty")),
+                        );
+                        return;
+                      }
+                      // Real Checkout
+                      final success = await cartProvider.checkout();
+                      
+                      if (context.mounted) {
+                        if (success) {
+                          ScaffoldMessenger.of(context).showSnackBar(
+                            const SnackBar(content: Text("Order placed successfully! 🎉")),
+                          );
+                        } else {
+                          ScaffoldMessenger.of(context).showSnackBar(
+                            const SnackBar(content: Text("Failed to place order.")),
+                          );
+                        }
+                      }
+                    },
                   ),
                 ),
               ],

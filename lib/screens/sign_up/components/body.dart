@@ -20,7 +20,7 @@ class Body extends StatelessWidget {
             child: Column(
               children: [
                 SizedBox(height: SizeConfig.screenHeight * 0.04), // 4%
-                Text("Register Account", style: headingStyle),
+                Text("Register Account", style: headingStyle(context)),
                 const Text(
                   "Complete your details or continue \nwith social media",
                   textAlign: TextAlign.center,

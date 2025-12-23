@@ -4,6 +4,10 @@ import 'package:shop_app/components/form_error.dart';
 import 'package:shop_app/helper/keyboard.dart';
 import 'package:shop_app/screens/forgot_password/forgot_password_screen.dart';
 import 'package:shop_app/screens/login_success/login_success_screen.dart';
+import 'package:provider/provider.dart';
+import 'package:shop_app/providers/auth_provider.dart';
+import 'package:shop_app/providers/notification_provider.dart';
+
 
 import '../../../components/default_button.dart';
 import '../../../constants.dart';
@@ -41,52 +45,80 @@ class _SignFormState extends State<SignForm> {
 
   @override
   Widget build(BuildContext context) {
-    return Form(
-      key: _formKey,
-      child: Column(
-        children: [
-          buildEmailFormField(),
-          SizedBox(height: getProportionateScreenHeight(30)),
-          buildPasswordFormField(),
-          SizedBox(height: getProportionateScreenHeight(30)),
-          Row(
+    return Consumer<AuthProvider>(
+      builder: (context, authProvider, child) {
+        return Form(
+          key: _formKey,
+          child: Column(
             children: [
-              Checkbox(
-                value: remember,
-                activeColor: kPrimaryColor,
-                onChanged: (value) {
-                  setState(() {
-                    remember = value ?? false;
-                  });
-                },
+              buildEmailFormField(),
+              SizedBox(height: getProportionateScreenHeight(30)),
+              buildPasswordFormField(),
+              SizedBox(height: getProportionateScreenHeight(30)),
+              Row(
+                children: [
+                  Checkbox(
+                    value: remember,
+                    activeColor: kPrimaryColor,
+                    onChanged: (value) {
+                      setState(() {
+                        remember = value ?? false;
+                      });
+                    },
+                  ),
+                  const Text("Remember me"),
+                  const Spacer(),
+                  GestureDetector(
+                    onTap: () => Navigator.pushNamed(
+                        context, ForgotPasswordScreen.routeName),
+                    child: const Text(
+                      "Forgot Password",
+                      style: TextStyle(decoration: TextDecoration.underline),
+                    ),
+                  )
+                ],
               ),
-              const Text("Remember me"),
-              const Spacer(),
-              GestureDetector(
-                onTap: () => Navigator.pushNamed(
-                    context, ForgotPasswordScreen.routeName),
-                child: const Text(
-                  "Forgot Password",
-                  style: TextStyle(decoration: TextDecoration.underline),
+              if (authProvider.error != null)
+                Padding(
+                  padding: const EdgeInsets.symmetric(vertical: 10),
+                  child: Text(
+                    authProvider.error!,
+                    style: const TextStyle(color: Colors.red),
+                    textAlign: TextAlign.center,
+                    softWrap: true,
+                    overflow: TextOverflow.visible,
+                  ),
                 ),
-              )
+              FormError(errors: errors),
+              SizedBox(height: getProportionateScreenHeight(20)),
+              authProvider.isLoading
+                  ? const CircularProgressIndicator()
+                  : DefaultButton(
+                      text: "Continue",
+                      onPressed: () async {
+                        if (_formKey.currentState!.validate()) {
+                          _formKey.currentState!.save();
+                          KeyboardUtil.hideKeyboard(context);
+                          final success = await authProvider.login(
+                            email!,
+                            password!,
+                          );
+                          if (success) {
+                            if (mounted) {
+                              Provider.of<NotificationProvider>(context,
+                                      listen: false)
+                                  .fetchNotifications();
+                            }
+                            Navigator.pushNamed(
+                                context, LoginSuccessScreen.routeName);
+                          }
+                        }
+                      },
+                    ),
             ],
           ),
-          FormError(errors: errors),
-          SizedBox(height: getProportionateScreenHeight(20)),
-          DefaultButton(
-            text: "Continue",
-            onPressed: () {
-              if (_formKey.currentState!.validate()) {
-                _formKey.currentState!.save();
-                // if all are valid then go to success screen
-                KeyboardUtil.hideKeyboard(context);
-                Navigator.pushNamed(context, LoginSuccessScreen.routeName);
-              }
-            },
-          ),
-        ],
-      ),
+        );
+      },
     );
   }
 
@@ -98,7 +130,7 @@ class _SignFormState extends State<SignForm> {
         if (value.isNotEmpty) {
           removeError(error: kPassNullError);
         }
-        if (value.length >= 8) {
+        if (value.length >= kMinPasswordLength) {
           removeError(error: kShortPassError);
         }
       },
@@ -106,7 +138,7 @@ class _SignFormState extends State<SignForm> {
         if (value == null || value.isEmpty) {
           addError(error: kPassNullError);
           return "";
-        } else if (value.length < 8) {
+        } else if (value.length < kMinPasswordLength) {
           addError(error: kShortPassError);
           return "";
         }

@@ -35,6 +35,19 @@ dependencies:
   # Use with the CupertinoIcons class for iOS style icons.
   cupertino_icons: ^1.0.8
   flutter_svg: ^2.0.10+1
+  dio: ^5.9.0
+  provider: ^6.1.5+1
+  dartz: ^0.10.1
+  get_it: ^9.2.0
+  logger: ^2.6.2
+  shared_preferences: ^2.5.4
+  image_picker: 1.1.0
+  timeago: ^3.7.1
+  record: ^6.1.2
+  path_provider: ^2.1.5
+  permission_handler: ^12.0.1
+  cached_network_image: ^3.4.1
+  audioplayers: ^6.5.1
 
 dev_dependencies:
   flutter_test:

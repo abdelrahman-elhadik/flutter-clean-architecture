@@ -9,7 +9,15 @@ import 'package:shop_app/screens/otp/otp_screen.dart';
 import 'package:shop_app/screens/profile/profile_screen.dart';
 import 'package:shop_app/screens/sign_in/sign_in_screen.dart';
 import 'package:shop_app/screens/splash/splash_screen.dart';
+import 'package:shop_app/screens/settings/settings_screen.dart';
+import 'package:shop_app/screens/my_account/my_account_screen.dart';
+import 'package:shop_app/screens/chat/chat_screen.dart';
+import 'package:shop_app/screens/chat/messages_screen.dart';
+import 'package:shop_app/screens/notifications/notifications_screen.dart';
 
+import 'package:shop_app/screens/products/products_screen.dart';
+import 'package:shop_app/screens/favourite/favourite_screen.dart';
+import 'package:shop_app/screens/help_center/help_center_screen.dart';
 import 'screens/sign_up/sign_up_screen.dart';
 
 // We use name route
@@ -26,4 +34,12 @@ final Map<String, WidgetBuilder> routes = {
   DetailsScreen.routeName: (context) => DetailsScreen(),
   CartScreen.routeName: (context) => CartScreen(),
   ProfileScreen.routeName: (context) => ProfileScreen(),
+  MyAccountScreen.routeName: (context) => const MyAccountScreen(),
+  SettingsScreen.routeName: (context) => const SettingsScreen(),
+  ChatScreen.routeName: (context) => const ChatScreen(),
+  MessagesScreen.routeName: (context) => const MessagesScreen(),
+  ProductsScreen.routeName: (context) => const ProductsScreen(),
+  FavouriteScreen.routeName: (context) => const FavouriteScreen(),
+  HelpCenterScreen.routeName: (context) => const HelpCenterScreen(),
+  NotificationsScreen.routeName: (context) => const NotificationsScreen(),
 };

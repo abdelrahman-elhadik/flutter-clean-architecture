@@ -1,6 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 
+import 'package:provider/provider.dart';
+import 'package:shop_app/providers/product_provider.dart';
+import 'package:shop_app/screens/products/products_screen.dart';
 import '../../../size_config.dart';
 
 class Categories extends StatelessWidget {
@@ -23,7 +26,15 @@ class Categories extends StatelessWidget {
           (index) => CategoryCard(
             icon: categories[index]["icon"],
             text: categories[index]["text"],
-            press: () {},
+            press: () {
+              if (categories[index]["text"] == "More") {
+                Provider.of<ProductProvider>(context, listen: false).fetchProducts();
+              } else {
+                Provider.of<ProductProvider>(context, listen: false)
+                    .fetchProducts(category: categories[index]["text"]);
+              }
+              Navigator.pushNamed(context, ProductsScreen.routeName);
+            },
           ),
         ),
       ),
@@ -55,13 +66,30 @@ class CategoryCard extends StatelessWidget {
               height: getProportionateScreenWidth(55),
               width: getProportionateScreenWidth(55),
               decoration: BoxDecoration(
-                color: Color(0xFFFFECDF),
+                color: Theme.of(context).brightness == Brightness.light 
+                    ? const Color(0xFFFFECDF) 
+                    : const Color(0xFF2C2C2C),
                 borderRadius: BorderRadius.circular(10),
               ),
-              child: SvgPicture.asset(icon!),
+              child: SvgPicture.asset(
+                icon!,
+                colorFilter: ColorFilter.mode(
+                  Theme.of(context).brightness == Brightness.light 
+                      ? const Color(0xFFFF7643) 
+                      : Colors.white,
+                  BlendMode.srcIn,
+                ),
+              ),
             ),
-            SizedBox(height: 5),
-            Text(text!, textAlign: TextAlign.center)
+            const SizedBox(height: 5),
+            Text(
+              text!, 
+              textAlign: TextAlign.center,
+              style: TextStyle(
+                color: Theme.of(context).textTheme.bodyMedium?.color,
+                fontSize: getProportionateScreenWidth(11),
+              ),
+            )
           ],
         ),
       ),

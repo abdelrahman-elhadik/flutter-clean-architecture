@@ -5,6 +5,10 @@ import 'package:shop_app/models/Product.dart';
 import '../../../size_config.dart';
 import 'section_title.dart';
 
+import 'package:provider/provider.dart';
+import 'package:shop_app/providers/product_provider.dart';
+import 'package:shop_app/screens/products/products_screen.dart';
+
 class PopularProducts extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
@@ -13,26 +17,43 @@ class PopularProducts extends StatelessWidget {
         Padding(
           padding:
               EdgeInsets.symmetric(horizontal: getProportionateScreenWidth(20)),
-          child: SectionTitle(title: "Popular Products", press: () {}),
+          child: SectionTitle(
+            title: "Popular Products",
+            press: () {
+              Provider.of<ProductProvider>(context, listen: false)
+                  .fetchProducts(popular: true);
+              Navigator.pushNamed(context, ProductsScreen.routeName);
+            },
+          ),
         ),
         SizedBox(height: getProportionateScreenWidth(20)),
-        SingleChildScrollView(
-          scrollDirection: Axis.horizontal,
-          child: Row(
-            children: [
-              ...List.generate(
-                demoProducts.length,
-                (index) {
-                  if (demoProducts[index].isPopular)
-                    return ProductCard(product: demoProducts[index]);
-
-                  return SizedBox
-                      .shrink(); // here by default width and height is 0
-                },
+        Consumer<ProductProvider>(
+          builder: (context, productProvider, child) {
+            if (productProvider.isLoading) {
+              return Center(child: CircularProgressIndicator());
+            }
+            if (productProvider.error != null) {
+              return Center(child: Text("Error: ${productProvider.error}"));
+            }
+            final products = productProvider.popularProducts;
+            return SingleChildScrollView(
+              scrollDirection: Axis.horizontal,
+              child: Row(
+                children: [
+                  ...List.generate(
+                    products.length,
+                    (index) {
+                      return Padding(
+                        padding: EdgeInsets.only(left: getProportionateScreenWidth(20)),
+                        child: ProductCard(product: products[index]),
+                      );
+                    },
+                  ),
+                  SizedBox(width: getProportionateScreenWidth(20)),
+                ],
               ),
-              SizedBox(width: getProportionateScreenWidth(20)),
-            ],
-          ),
+            );
+          },
         )
       ],
     );

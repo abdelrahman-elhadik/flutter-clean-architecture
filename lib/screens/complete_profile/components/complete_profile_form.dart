@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
 import 'package:shop_app/components/custom_surfix_icon.dart';
 import 'package:shop_app/components/default_button.dart';
 import 'package:shop_app/components/form_error.dart';
+import 'package:shop_app/providers/auth_provider.dart';
 import 'package:shop_app/screens/otp/otp_screen.dart';
 
 import '../../../constants.dart';
@@ -55,9 +57,25 @@ class _CompleteProfileFormState extends State<CompleteProfileForm> {
           SizedBox(height: getProportionateScreenHeight(40)),
           DefaultButton(
             text: "continue",
-            onPressed: () {
+            onPressed: () async {
               if (_formKey.currentState!.validate()) {
-                Navigator.pushNamed(context, OtpScreen.routeName);
+                _formKey.currentState!.save();
+                final authProvider =
+                    Provider.of<AuthProvider>(context, listen: false);
+                final success = await authProvider.prepareRegistration({
+                  "firstName": firstName,
+                  "lastName": lastName,
+                  "phone": phoneNumber,
+                  "address": address,
+                });
+                if (success && mounted) {
+                  Navigator.pushNamed(context, OtpScreen.routeName);
+                } else if (mounted) {
+                  ScaffoldMessenger.of(context).showSnackBar(
+                    SnackBar(
+                        content: Text(authProvider.error ?? "OTP failed")),
+                  );
+                }
               }
             },
           ),
@@ -99,10 +117,16 @@ class _CompleteProfileFormState extends State<CompleteProfileForm> {
         if (value.isNotEmpty) {
           removeError(error: kPhoneNumberNullError);
         }
+        if (phoneValidatorRegExp.hasMatch(value)) {
+          removeError(error: kInvalidPhoneNumberError);
+        }
       },
       validator: (value) {
         if (value == null || value.isEmpty) {
           addError(error: kPhoneNumberNullError);
+          return "";
+        } else if (!phoneValidatorRegExp.hasMatch(value)) {
+          addError(error: kInvalidPhoneNumberError);
           return "";
         }
         return null;

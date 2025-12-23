@@ -17,11 +17,14 @@ class SectionTitle extends StatelessWidget {
     return Row(
       mainAxisAlignment: MainAxisAlignment.spaceBetween,
       children: [
-        Text(
-          title,
-          style: TextStyle(
-            fontSize: getProportionateScreenWidth(18),
-            color: Colors.black,
+        Flexible(
+          child: Text(
+            title,
+            style: TextStyle(
+              fontSize: getProportionateScreenWidth(18),
+              color: Theme.of(context).brightness == Brightness.light ? Colors.black : Colors.white,
+            ),
+            softWrap: true,
           ),
         ),
         GestureDetector(

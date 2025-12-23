@@ -18,7 +18,7 @@ class Body extends StatelessWidget {
               SizedBox(height: SizeConfig.screenHeight * 0.05),
               Text(
                 "OTP Verification",
-                style: headingStyle,
+                style: headingStyle(context),
               ),
               Text("We sent your code to +1 898 860 ***"),
               buildTimer(),
